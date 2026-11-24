@@ -63,12 +63,12 @@
 }:
 
 let
-  version = "2.7.2";
+  version = "2.8.0";
   # Stays the derivation's src so `nix-update` can read the version and hash
   # straight off this fetchurl; the AppImage is extracted separately below.
   fetched = fetchurl {
     url = "https://github.com/openchamber/openchamber/releases/download/v${version}/OpenChamber-${version}-linux-x86_64.AppImage";
-    hash = "sha256-agbPfTqMUo2+k9DM0+yU+qVLcDFYxzMpxuE8u+JS7zw=";
+    hash = "sha256-IV3tH9+H1hCImyfk8Ha8aHj2BzRr2ljO5eKfVI/1pVw=";
   };
 
   extracted = appimageTools.extractType2 {
