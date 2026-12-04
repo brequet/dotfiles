@@ -113,6 +113,24 @@ in
         end
         mkdir -p -- $argv[1]; and cd -- $argv[1]
       '';
+      # `rebuild` builds as the user (who owns the git flake) and elevates
+      # only activation, so root never has to read the checkout. `rollback`
+      # activates the previous generation when a switch goes wrong.
+      shellAliases = {
+        rebuild = "nixos-rebuild switch --sudo --flake ~/dotfiles#ideapad";
+        rollback = "sudo nixos-rebuild switch --rollback";
+        # eza is enabled above; long formats keep the per-file git column.
+        # `lla` and `lt` mirror the aliases the eza module injects, so every
+        # spelling gets the same flags.
+        ls = "eza --icons --group-directories-first";
+        ll = "eza -l --icons --group-directories-first --git";
+        la = "eza -la --icons --group-directories-first --git";
+        lla = "eza -la --icons --group-directories-first --git";
+        lt = "eza --tree --level=2 --icons";
+        tree = "eza --tree --level=2 --icons";
+        ".." = "cd ..";
+        "..." = "cd ../..";
+      };
       # opencode, fiche and OpenChamber all read OPENCODE_API_KEY. The key
       # lives outside the Nix store in ~/.secrets (mode 600). fish exports it
       # at login; niri-session then imports the login environment into the
