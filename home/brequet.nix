@@ -103,21 +103,31 @@ in
   };
 
   programs = {
-    fish.enable = true;
-    # opencode, fiche and OpenChamber all read OPENCODE_API_KEY. The key lives
-    # outside the Nix store in ~/.secrets (mode 600). fish exports it at login;
-    # niri-session then imports the login environment into the systemd user
-    # manager, so GUI apps inherit it too.
-    fish.shellInit = ''
-      if test -s ~/.secrets/opencode-api-key
-        set -gx OPENCODE_API_KEY (cat ~/.secrets/opencode-api-key)
-      else if status is-interactive
-        bash ${./secrets/ensure-opencode-key.sh}
+    fish = {
+      enable = true;
+      # Create a directory (with its parents) then enter it.
+      functions.mkcd = ''
+        if test (count $argv) -ne 1
+          echo "usage: mkcd <directory>" >&2
+          return 1
+        end
+        mkdir -p -- $argv[1]; and cd -- $argv[1]
+      '';
+      # opencode, fiche and OpenChamber all read OPENCODE_API_KEY. The key
+      # lives outside the Nix store in ~/.secrets (mode 600). fish exports it
+      # at login; niri-session then imports the login environment into the
+      # systemd user manager, so GUI apps inherit it too.
+      shellInit = ''
         if test -s ~/.secrets/opencode-api-key
           set -gx OPENCODE_API_KEY (cat ~/.secrets/opencode-api-key)
+        else if status is-interactive
+          bash ${./secrets/ensure-opencode-key.sh}
+          if test -s ~/.secrets/opencode-api-key
+            set -gx OPENCODE_API_KEY (cat ~/.secrets/opencode-api-key)
+          end
         end
-      end
-    '';
+      '';
+    };
     starship = {
       enable = true;
       enableTransience = true;
