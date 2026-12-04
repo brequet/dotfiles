@@ -144,6 +144,23 @@ in
             set -gx OPENCODE_API_KEY (cat ~/.secrets/opencode-api-key)
           end
         end
+
+        # glab reads GITLAB_TOKEN. Like the OpenCode key, the PAT stays
+        # outside the store in ~/.secrets; `gitlab-token` below saves it.
+        if test -s ~/.secrets/gitlab-token
+          set -gx GITLAB_TOKEN (cat ~/.secrets/gitlab-token)
+        end
+      '';
+      # Register a GitLab personal access token: the script prompts with
+      # hidden input and writes ~/.secrets/gitlab-token. `gitlab-token
+      # --force` replaces a saved token; this shell exports it right away.
+      functions.gitlab-token = ''
+        bash ${./secrets/ensure-gitlab-token.sh} $argv
+        or return
+        if test -s ~/.secrets/gitlab-token
+          set -gx GITLAB_TOKEN (cat ~/.secrets/gitlab-token)
+          echo "GITLAB_TOKEN exported for this shell."
+        end
       '';
     };
     starship = {
@@ -291,6 +308,9 @@ in
     obsidian
     qbittorrent
     ripgrep
+    # GitLab CLI; `gitlab-token` stores the PAT in ~/.secrets and fish exports
+    # it as GITLAB_TOKEN.
+    glab
     # Official 7-Zip (`7zz`): zip/7z archives, read-only rar.
     _7zz
     opencode
