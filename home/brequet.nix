@@ -36,6 +36,10 @@ in
 {
   home.stateVersion = "26.05";
 
+  # Home-manager 26.11 deprecates enabling cursor generation implicitly via
+  # `home.pointerCursor` settings (catppuccin's cursor module sets those).
+  home.pointerCursor.enable = true;
+
   # Binaries built outside Nix (`cargo install`) land in ~/.cargo/bin;
   # NixOS doesn't add that directory to PATH on its own.
   home.sessionPath = [ "$HOME/.cargo/bin" ];
@@ -222,7 +226,12 @@ in
     eza.enable = true;
     helix.enable = true;
     zoxide.enable = true;
-    fzf.enable = true;
+    fzf = {
+      enable = true;
+      # Home-manager 26.11 wants fzf >= 0.73 for this, nixpkgs 26.11 has 0.72.
+      # We don't use nushell, so drop the integration instead of bumping fzf.
+      enableNushellIntegration = false;
+    };
     fd.enable = true;
     gh.enable = true;
     # Host aliases only, no secrets (the private keys stay outside the repo

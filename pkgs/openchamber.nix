@@ -25,10 +25,9 @@
   freetype,
   gdk-pixbuf,
   glib,
-  gtk2,
   gtk3,
   lib,
-  libdbusmenu-gtk2,
+  libdbusmenu,
   libdrm,
   libgbm,
   libglvnd,
@@ -71,7 +70,7 @@ let
     hash = "sha256-IV3tH9+H1hCImyfk8Ha8aHj2BzRr2ljO5eKfVI/1pVw=";
   };
 
-  extracted = appimageTools.extractType2 {
+  extracted = appimageTools.extract {
     pname = "openchamber";
     inherit version;
     src = fetched;
@@ -110,6 +109,16 @@ stdenv.mkDerivation {
     wrapGAppsHook3
   ];
 
+  # The appimage's bundled tray shims (usr/lib/libappindicator.so.1 and
+  # libindicator.so.7) still link GTK 2 and libdbusmenu-gtk.so.4. Nixpkgs 26.11
+  # dropped both because GTK 2 is going away; the rest of the app is GTK 3.
+  # Keep the files but let autoPatchelf leave those two dangling: Electron's
+  # Tray on Wayland goes through StatusNotifierItem, not these shims.
+  autoPatchelfIgnoreMissingDeps = [
+    "libdbusmenu-gtk.so.4"
+    "libgtk-x11-2.0.so.0"
+  ];
+
   buildInputs = [
     alsa-lib
     at-spi2-atk
@@ -122,9 +131,8 @@ stdenv.mkDerivation {
     freetype
     gdk-pixbuf
     glib
-    gtk2
     gtk3
-    libdbusmenu-gtk2
+    libdbusmenu
     libdrm
     libgbm
     libglvnd
