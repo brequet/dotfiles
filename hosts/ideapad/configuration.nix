@@ -122,6 +122,9 @@ in
   ];
 
   xdg.mime.defaultApplications = {
+    # Folders and archives open in Luciole from GUI apps; yazi stays the
+    # browser used from a terminal.
+    "inode/directory" = "dev.noctalia.luciole.desktop";
     "text/html" = "zen.desktop";
     "x-scheme-handler/http" = "zen.desktop";
     "x-scheme-handler/https" = "zen.desktop";
@@ -201,6 +204,20 @@ in
   ];
 
   programs.niri.enable = true;
+
+  # Luciole: Noctalia's native Wayland file manager. It also provides the
+  # Open/Save dialogs of other apps through xdg-desktop-portal, so it is
+  # registered as a portal backend for the niri session with GTK as fallback
+  # (the other niri portal interfaces stay as the niri module set them).
+  # yazi remains the terminal browser.
+  programs.luciole.enable = true;
+  xdg.portal = {
+    extraPortals = [ config.programs.luciole.package ];
+    config.niri."org.freedesktop.impl.portal.FileChooser" = [
+      "luciole"
+      "gtk"
+    ];
+  };
 
   # Noctalia: a native C++/OpenGL ES shell for niri (bar, launcher, control
   # center, notifications, lock screen). Runs as a user service bound to

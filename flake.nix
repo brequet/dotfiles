@@ -29,6 +29,15 @@
       url = "github:noctalia-dev/noctalia-greeter";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
     };
+
+    # Luciole, the Noctalia file manager (see hosts/ideapad/configuration.nix
+    # for the file-manager and portal wiring). Upstream builds from source
+    # against nixos-unstable; reusing our unstable input avoids a second
+    # nixpkgs copy.
+    luciole = {
+      url = "github:noctalia-dev/luciole";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
   outputs =
@@ -63,6 +72,7 @@
           home-manager.nixosModules.home-manager
           catppuccin.nixosModules.catppuccin
           inputs.noctalia-greeter.nixosModules.default
+          inputs.luciole.nixosModules.default
         ];
       };
     };
