@@ -203,7 +203,14 @@ in
     '')
   ];
 
-  programs.niri.enable = true;
+  programs.niri = {
+    enable = true;
+    # The niri module defaults to pulling in Nautilus via services.dbus.packages
+    # so xdg-desktop-portal-gnome has a file chooser. Luciole's portal covers
+    # FileChooser here, so drop it: Nautilus leaves the closure and Luciole
+    # becomes the only org.freedesktop.FileManager1 provider.
+    useNautilus = false;
+  };
 
   # Luciole: Noctalia's native Wayland file manager. It also provides the
   # Open/Save dialogs of other apps through xdg-desktop-portal, so it is
@@ -213,7 +220,8 @@ in
   programs.luciole.enable = true;
   xdg.portal = {
     extraPortals = [ config.programs.luciole.package ];
-    config.niri."org.freedesktop.impl.portal.FileChooser" = [
+    # mkForce: useNautilus = false makes the niri module define this as "gtk".
+    config.niri."org.freedesktop.impl.portal.FileChooser" = lib.mkForce [
       "luciole"
       "gtk"
     ];
