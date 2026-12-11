@@ -51,3 +51,7 @@ Tell me the variable name and stop. I will set it in my own terminal. Give me th
 1. Do not repeat it.
 2. Tell me it was exposed.
 3. Tell me to rotate it.
+
+## Jira
+
+Jira Cloud REST credentials are exported by fish: `JIRA_URL`, `JIRA_EMAIL` and `JIRA_API_TOKEN` (HTTP Basic; `JIRA_USERNAME` mirrors the email for tools that expect it).

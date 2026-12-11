@@ -150,6 +150,15 @@ in
         if test -s ~/.secrets/gitlab-token
           set -gx GITLAB_TOKEN (cat ~/.secrets/gitlab-token)
         end
+
+        # Jira Cloud REST credentials: the base URL, account email and API
+        # token stay outside the public dotfiles repo in ~/.secrets. `jira-env`
+        # exports them; missing details are prompted for at an interactive
+        # login, and `jira-token` below saves or replaces them.
+        if not jira-env; and status is-interactive
+          bash ${./secrets/ensure-jira-config.sh}
+          jira-env
+        end
       '';
       # Register a GitLab personal access token: the script prompts with
       # hidden input and writes ~/.secrets/gitlab-token. `gitlab-token
@@ -160,6 +169,28 @@ in
         if test -s ~/.secrets/gitlab-token
           set -gx GITLAB_TOKEN (cat ~/.secrets/gitlab-token)
           echo "GITLAB_TOKEN exported for this shell."
+        end
+      '';
+      # Export the Jira Cloud trio when all three files exist. Fish autoloads
+      # this, so shellInit and `jira-token` can both call it.
+      functions.jira-env = ''
+        for f in ~/.secrets/jira-url ~/.secrets/jira-email ~/.secrets/jira-api-token
+          test -s $f; or return 1
+        end
+        set -gx JIRA_URL (cat ~/.secrets/jira-url)
+        set -gx JIRA_EMAIL (cat ~/.secrets/jira-email)
+        # Many Jira tools read JIRA_USERNAME instead of JIRA_EMAIL.
+        set -gx JIRA_USERNAME $JIRA_EMAIL
+        set -gx JIRA_API_TOKEN (cat ~/.secrets/jira-api-token)
+      '';
+      # Register Jira Cloud details: the script prompts with hidden input and
+      # writes ~/.secrets. `jira-token --force` re-asks (Enter keeps the saved
+      # URL or email); this shell exports the values right away.
+      functions.jira-token = ''
+        bash ${./secrets/ensure-jira-config.sh} $argv
+        or return
+        if jira-env
+          echo "JIRA_URL, JIRA_EMAIL and JIRA_API_TOKEN exported for this shell."
         end
       '';
     };
