@@ -18,11 +18,11 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "opencode";
-  version = "2.5.1";
+  version = "2.6.4";
 
   src = fetchurl {
     url = "https://registry.npmjs.org/@opencode/cli-linux-x64/-/cli-linux-x64-${finalAttrs.version}.tgz";
-    hash = "sha256-FhnSJyoUMbL+NASmMNkWs1iXmvJN6Qix7fAQSPhJ4wg=";
+    hash = "sha256-9nuxXHVYy3pcTlIvJ+lS2zlBBwNvRLYSOtQczGBqy3s=";
   };
 
   sourceRoot = "package";
