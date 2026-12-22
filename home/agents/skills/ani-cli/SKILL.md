@@ -28,13 +28,17 @@ Do not update with `ani-cli -U`; the git clone is the source of truth.
 
 ## Dependencies
 
-`yt-dlp` and `ffmpeg` are not installed globally. Run ani-cli through a nix
-shell so both are on PATH (`yt-dlp` handles most HLS streams, `ffmpeg` is needed
-when an episode carries a separate audio track):
+`ffmpeg`/`ffprobe` are installed permanently via `home.packages`. `yt-dlp` is
+not installed globally; it is optional and can be provided through a nix shell
+when needed (`yt-dlp` handles single-stream HLS downloads with retries, while
+`ffmpeg` is used for separate audio tracks and as fallback):
 
 ```sh
-nix shell nixpkgs#yt-dlp nixpkgs#ffmpeg -c ~/Projects/ani-cli/ani-cli ...
+nix shell nixpkgs#yt-dlp -c ~/Projects/ani-cli/ani-cli ...
 ```
+
+Plain `~/Projects/ani-cli/ani-cli` also works for the current Miruro provider
+because ffmpeg is on PATH.
 
 ## Find the series and season
 
