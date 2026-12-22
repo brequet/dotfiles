@@ -59,6 +59,7 @@
       packages.${system} = {
         openchamber = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/openchamber.nix { };
         opencode = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/opencode.nix { };
+        pi-roam = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/pi-roam.nix { };
       };
 
       # `nix fmt` formats the repo with nixfmt (RFC style).

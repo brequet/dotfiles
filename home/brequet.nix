@@ -355,6 +355,8 @@ in
     _7zz
     opencode
     openchamber
+    # Pi Roam alpha server (repacked from upstream's dropdown pieces in pkgs/).
+    pi-roam
     package-version-server
     # Nix language server, used by the Zed Nix extension.
     nixd
