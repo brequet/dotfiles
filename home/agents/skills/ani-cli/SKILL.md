@@ -85,6 +85,8 @@ ANI_CLI_DOWNLOAD_DIR="$dir" \
   episode.
 - Files are `<series> Episode N.mp4` with an English `.vtt` beside them.
 - Check what already exists and start after it instead of re-downloading.
+- **Always run the checker below immediately after every download** (same turn,
+  without asking the user). It is part of downloading, not an optional extra.
 
 ## Progress and hangs
 
@@ -116,16 +118,53 @@ ANI_CLI_HIST_DIR="/tmp/ani-cli-hist-$series" ...
 Start each in the background, `wait`, then report the per-series exit code and
 elapsed time.
 
-## Verify
+## Why downloads can be silently broken
+
+ani-cli downloads separate HLS video and audio playlists with ffmpeg. If a
+segment fetch fails, ffmpeg's HLS demuxer skips that segment and still exits 0;
+ani-cli does not check the resulting stream lengths. The file plays, but the
+missing segment makes audio/video jump and lose sync at that point (and the
+skipped content is gone). The source playlists are usually complete; delete the
+broken file and re-download the episode.
+
+Never trust `exit=0` or the file size alone. Check every downloaded file.
+
+## Verify every downloaded episode (automatic, never optional)
+
+After every download run the checker on the series folder, without waiting for
+the user to ask:
 
 ```sh
-ffprobe -v error -show_entries format=duration:stream=codec_type,width,height -of json "$file"
+~/dotfiles/home/agents/skills/ani-cli/scripts/check-episodes.sh "$dir"
+```
+
+(After a home-manager rebuild the same script is available at
+`~/.agents/skills/ani-cli/scripts/check-episodes.sh`.)
+
+Every file must print `OK`; the script exits non-zero if any file failed. It
+compares video, audio and subtitle stream durations: video and audio must match
+within 1.5s, and neither may be shorter than the subtitle track (subtitles are
+downloaded as one file and span the episode, so a short video/audio stream means
+segments were dropped). It also enforces a 900s minimum length. Override with
+`TOL=...` or `MIN_DURATION=...` if needed.
+
+**Self-healing rule:** if the checker reports any `FAIL`, the agent must
+immediately delete those failed files, re-download those episodes, and re-run
+the checker. Repeat (up to 3 attempts per episode) until every file prints `OK`.
+Never leave a failed file in the folder and never ask the user to run the check
+themselves. If an episode still fails after the retries, delete it, report which
+episode remains to retry, and do not claim the download succeeded.
+
+Manual single-file check:
+
+```sh
+ffprobe -v error -show_entries format=duration:stream=codec_type,width,height,duration -of json "$file"
 grep -c -- '-->' "$file.vtt"
 ffmpeg -v error -i "$file" -t 15 -f null -
 ```
 
-Expect roughly 23-24 minutes per TV episode, 1920x1080, AAC audio, a non-empty
-`.vtt`, and no decode errors.
+Expect roughly 23-24 minutes per TV episode, matching video/audio durations,
+1920x1080, AAC audio, a non-empty `.vtt`, and no decode errors.
 
 ## Cleanup
 
