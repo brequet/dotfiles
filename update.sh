@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Update everything in one go:
 #   1. every flake input (nixpkgs, nixpkgs-unstable, home-manager, ...)
-#   2. the hand-pinned packages in pkgs/ (flake update never touches those)
+#   2. the hand-pinned OpenChamber package in pkgs/ (flake update never
+#      touches it; Pi Roam has no version feed and is bumped manually)
 #   3. the system itself
 # Afterwards review the changes with `git -C ~/dotfiles diff` and commit.
 # Run as your user, not with sudo: root cannot read a git flake owned by you.
@@ -21,9 +22,6 @@ nix flake update
 
 echo "==> Updating openchamber"
 nix run nixpkgs#nix-update -- --flake openchamber
-
-echo "==> Updating opencode"
-nix run nixpkgs#nix-update -- --flake opencode
 
 echo "==> Rebuilding ideapad"
 # Build as the user (who owns the git flake), then activate through sudo.

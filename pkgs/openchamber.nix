@@ -5,10 +5,11 @@
 # OpenSSH's on a store-linked ~/.ssh/config). Instead, extract the AppImage
 # and let autoPatchelfHook patch its ELF files, so it runs as a plain Electron
 # app in the user session.
-# 2.x bundles the OpenCode 2 CLI at opt/openchamber/resources/opencode-cli,
-# which autoPatchelfHook patches along with the rest of the tree, so the app
-# needs no opencode on PATH. The root icon changes between releases: 2.4.0
-# ships openchamber.png (512x512), 2.0 shipped openchamber.svg.
+# 2.x bundles its own OpenCode 2 server under
+# opt/openchamber/resources/opencode-server, which autoPatchelfHook patches
+# along with the rest of the tree, so the app needs no opencode on PATH. The
+# root icon changes between releases: 2.4.0 ships openchamber.png (512x512),
+# 2.0 shipped openchamber.svg.
 # Bump with: nix run nixpkgs#nix-update -- --flake openchamber (or ./update.sh)
 {
   alsa-lib,

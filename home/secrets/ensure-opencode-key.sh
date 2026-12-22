@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Ask once for the OpenCode API key and store it outside the Nix store, in
 # ~/.secrets/opencode-api-key (mode 600). fish exports it at login as
-# OPENCODE_API_KEY, which opencode, fiche and OpenChamber all read.
+# OPENCODE_API_KEY, which fiche and OpenChamber (via its embedded OpenCode)
+# read.
 set -euo pipefail
 
 key_file="$HOME/.secrets/opencode-api-key"
@@ -15,7 +16,7 @@ if [ ! -t 0 ]; then
   exit 1
 fi
 
-printf 'OpenCode API key for opencode/fiche (input hidden, stored at %s): ' "$key_file" >&2
+printf 'OpenCode API key for fiche/OpenChamber (input hidden, stored at %s): ' "$key_file" >&2
 if ! IFS= read -r -s key; then
   echo >&2
   echo "Aborted." >&2

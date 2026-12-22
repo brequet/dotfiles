@@ -1,6 +1,6 @@
 # Global context
 
-- This machine is the NixOS 26.05 side of a dual-boot laptop (host `ideapad`; Windows on the other partition).
+- This machine is the NixOS 26.11 side of a dual-boot laptop (host `ideapad`; Windows on the other partition).
 - The user is a NixOS beginner learning it and wants it to become their daily driver. Prefer simple, idiomatic Nix over clever abstractions, and briefly explain unfamiliar Nix concepts when they matter.
 - My projects are at $HOME/Projects/
 
@@ -39,8 +39,6 @@ Secrets: API keys, tokens, passwords, private keys, connection strings, and anyt
 - Load a secret file only inside a command whose output is never shown. Never run `cat` or `echo` on it alone.
 - Never use `set -x`, `curl -v`, or any debug flag that prints headers.
 - Secret files live in `~/.secrets/<service>-<name>`. If a task needs one, check for a matching skill first.
-
-test -s ~/.secrets/dokploy-token && echo set || echo missing
 
 ## If a secret is missing
 

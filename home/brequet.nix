@@ -13,24 +13,7 @@ let
   dotfiles = "${config.home.homeDirectory}/dotfiles";
   link = path: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/${path}";
 
-  # Zen 1.23.3b's x86_64 tarball was re-uploaded upstream after the flake
-  # pinned its hash. Use the real hash of the released asset (matches the
-  # GitHub release digest) until the flake catches up:
-  # https://github.com/youwen5/zen-browser-flake/pull/23
-  # The version check makes this override expire on the next Zen release.
-  zenUnwrapped = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.zen-browser-unwrapped;
-  zen-browser = pkgs.callPackage "${inputs.zen-browser}/zen-browser.nix" {
-    zen-browser-unwrapped =
-      if zenUnwrapped.version == "1.23.3b" then
-        zenUnwrapped.overrideAttrs (old: {
-          src = pkgs.fetchurl {
-            inherit (old.src) url;
-            hash = "sha256-uyBF0+IWVNQP6EElAJLurf0sH8gx7vtQkiJ3PIvcoUk=";
-          };
-        })
-      else
-        zenUnwrapped;
-  };
+  zen-browser = inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in
 
 {
@@ -123,7 +106,7 @@ in
       shellAliases = {
         rebuild = "nixos-rebuild switch --sudo --flake ~/dotfiles#ideapad";
         rollback = "sudo nixos-rebuild switch --rollback";
-        # eza is enabled above; long formats keep the per-file git column.
+        # eza is enabled below; long formats keep the per-file git column.
         # `lla` and `lt` mirror the aliases the eza module injects, so every
         # spelling gets the same flags.
         ls = "eza --icons --group-directories-first";
@@ -135,10 +118,11 @@ in
         ".." = "cd ..";
         "..." = "cd ../..";
       };
-      # opencode, fiche and OpenChamber all read OPENCODE_API_KEY. The key
-      # lives outside the Nix store in ~/.secrets (mode 600). fish exports it
-      # at login; niri-session then imports the login environment into the
-      # systemd user manager, so GUI apps inherit it too.
+      # fiche and OpenChamber (via its embedded OpenCode) read
+      # OPENCODE_API_KEY. The key lives outside the Nix store in ~/.secrets
+      # (mode 600). fish exports it at login; niri-session then imports the
+      # login environment into the systemd user manager, so GUI apps inherit
+      # it too.
       shellInit = ''
         if test -s ~/.secrets/opencode-api-key
           set -gx OPENCODE_API_KEY (cat ~/.secrets/opencode-api-key)
@@ -228,8 +212,7 @@ in
     zoxide.enable = true;
     fzf = {
       enable = true;
-      # Home-manager 26.11 wants fzf >= 0.73 for this, nixpkgs 26.11 has 0.72.
-      # We don't use nushell, so drop the integration instead of bumping fzf.
+      # We don't use nushell, so skip generating its integration.
       enableNushellIntegration = false;
     };
     fd.enable = true;
@@ -353,7 +336,6 @@ in
     glab
     # Official 7-Zip (`7zz`): zip/7z archives, read-only rar.
     _7zz
-    opencode
     openchamber
     # Pi Roam alpha server (repacked from upstream's dropdown pieces in pkgs/).
     pi-roam

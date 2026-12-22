@@ -51,14 +51,13 @@
       system = "x86_64-linux";
     in
     {
-      # The repacked OpenChamber and OpenCode packages are exposed here so
-      # that `nix-update --flake <name>` and `nix build .#<name>` can find
-      # them; the host reuses the same derivations through the pkgs/ overlay.
-      # Note that `nix flake update` never bumps them: both are pinned by
-      # hand in pkgs/ and bumped by update.sh.
+      # The repacked packages are exposed here so that
+      # `nix-update --flake <name>` and `nix build .#<name>` can find them;
+      # the host reuses the same derivations through the pkgs/ overlay.
+      # `nix flake update` never bumps them: they are pinned by hand in pkgs/
+      # (update.sh bumps OpenChamber; Pi Roam is bumped manually).
       packages.${system} = {
         openchamber = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/openchamber.nix { };
-        opencode = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/opencode.nix { };
         pi-roam = nixpkgs.legacyPackages.${system}.callPackage ./pkgs/pi-roam.nix { };
       };
 
