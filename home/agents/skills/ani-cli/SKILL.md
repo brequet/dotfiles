@@ -28,17 +28,13 @@ Do not update with `ani-cli -U`; the git clone is the source of truth.
 
 ## Dependencies
 
-`ffmpeg`/`ffprobe` are installed permanently via `home.packages`. `yt-dlp` is
-not installed globally; it is optional and can be provided through a nix shell
-when needed (`yt-dlp` handles single-stream HLS downloads with retries, while
-`ffmpeg` is used for separate audio tracks and as fallback):
+`ffmpeg`/`ffprobe` and `yt-dlp` are installed permanently via `home.packages`
+(after a home-manager rebuild). `download-verified.sh` uses them from PATH, or
+wraps a command with `nix shell nixpkgs#yt-dlp nixpkgs#ffmpeg -c` when they are
+not available yet.
 
-```sh
-nix shell nixpkgs#yt-dlp -c ~/Projects/ani-cli/ani-cli ...
-```
-
-Plain `~/Projects/ani-cli/ani-cli` also works for the current Miruro provider
-because ffmpeg is on PATH.
+`yt-dlp` handles single-stream HLS downloads with fragment retries; `ffmpeg`
+handles the current Miruro separate video/audio playlists and is the fallback.
 
 ## Find the series and season
 
@@ -78,19 +74,32 @@ series="Clevatess Season 2"
 dir="$HOME/Downloads/ani-cli/$series"
 mkdir -p "$dir"
 
-ANI_CLI_DOWNLOAD_DIR="$dir" \
-  nix shell nixpkgs#yt-dlp nixpkgs#ffmpeg -c ~/Projects/ani-cli/ani-cli \
-  -S 2 -e 11-13 -d "clevatess"
+~/dotfiles/home/agents/skills/ani-cli/scripts/download-verified.sh \
+  --dir "$dir" -S 2 -e 11-13 -d "clevatess"
 ```
+
+(After a home-manager rebuild the wrapper is also at
+`~/.agents/skills/ani-cli/scripts/download-verified.sh`.)
+
+`download-verified.sh` is the standard downloader. It runs ani-cli, checks the
+folder with `check-episodes.sh`, deletes broken files, retries failed episodes
+automatically (3 attempts by default), and exits non-zero if anything still
+fails. Options: `--attempts N`, `--timeout SECONDS` (default 1800s), and
+`ANI_CLI_BIN` / `ANI_CLI_VERIFIED_LOG` overrides. Logs go to
+`/tmp/ani-cli-verified-<timestamp>.log`.
 
 - Use the title as shown on the site, including `Season N`, so seasons do not
   mix in one folder.
-- `-e START-END` is an inclusive range; `-e START--1` runs to the last listed
-  episode.
+- `-e START-END` is an inclusive range. Prefer explicit `-e N` or numeric
+  `-e START-END` so the wrapper can detect missing files as well as broken ones.
+  `-e START--1` works for the initial batch, but missing files are not detected.
 - Files are `<series> Episode N.mp4` with an English `.vtt` beside them.
 - Check what already exists and start after it instead of re-downloading.
-- **Always run the checker below immediately after every download** (same turn,
-  without asking the user). It is part of downloading, not an optional extra.
+- **Never run raw ani-cli without verification.** If you download directly
+  instead of using the wrapper, run `check-episodes.sh` immediately, delete
+  failed files, and retry the failed episodes yourself.
+- If the wrapper exits non-zero, broken files were already deleted; report the
+  episode list it says still needs retrying.
 
 ## Progress and hangs
 
@@ -135,8 +144,9 @@ Never trust `exit=0` or the file size alone. Check every downloaded file.
 
 ## Verify every downloaded episode (automatic, never optional)
 
-After every download run the checker on the series folder, without waiting for
-the user to ask:
+`download-verified.sh` runs this checker automatically. If you ever run ani-cli
+directly, run the checker immediately in the same turn, without waiting for the
+user to ask:
 
 ```sh
 ~/dotfiles/home/agents/skills/ani-cli/scripts/check-episodes.sh "$dir"

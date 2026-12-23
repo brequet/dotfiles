@@ -331,8 +331,9 @@ in
     obsidian
     qbittorrent
     ripgrep
-    # ffmpeg/ffprobe for media probing and ani-cli downloads.
+    # ffmpeg/ffprobe and yt-dlp for media probing and ani-cli downloads.
     ffmpeg
+    yt-dlp
     # GitLab CLI; `gitlab-token` stores the PAT in ~/.secrets and fish exports
     # it as GITLAB_TOKEN.
     glab
