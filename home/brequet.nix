@@ -283,6 +283,19 @@ in
           source = "builtin";
           builtin = "Catppuccin";
         };
+        # Rotate through the phone photos in ~/Pictures/Wallpapers/Photos.
+        # Noctalia picks one at startup then a new random photo every 30
+        # minutes (HEIC works: the unit exposes libheif on LD_LIBRARY_PATH).
+        wallpaper = {
+          enabled = true;
+          directory = "${config.home.homeDirectory}/Pictures/Wallpapers/Photos";
+          automation = {
+            enabled = true;
+            interval_seconds = 1800;
+            order = "random";
+            recursive = false;
+          };
+        };
         # Noctalia notes: full-height side panel of plain .md files that lives
         # inside the synced Obsidian vault. Plugin settings go in the
         # [plugin_settings."<id>"] table; the Settings GUI still layers runtime

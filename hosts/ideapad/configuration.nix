@@ -244,6 +244,9 @@ in
     serviceConfig = {
       Type = "simple";
       ExecStart = "${noctalia-pkg}/bin/noctalia";
+      # Noctalia dlopens libheif for HEIC/AVIF wallpapers; NixOS has no
+      # /usr/lib, so expose the library output on the loader path.
+      Environment = [ "LD_LIBRARY_PATH=${lib.getLib pkgs.libheif}/lib" ];
       Restart = "on-failure";
       LimitNOFILE = 16384;
       TimeoutStopSec = 10;
