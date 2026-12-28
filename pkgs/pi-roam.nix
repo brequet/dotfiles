@@ -18,13 +18,13 @@
 }:
 
 let
-  version = "202612211633";
+  version = "202612251826";
   nodeVersion = "v26.15.1";
-  piEnvVersion = "1.10.0-build.${version}";
+  piEnvVersion = "1.12.0-build.${version}";
 
   src = fetchurl {
     url = "https://dl.earendil.com/pi-roam/stable/files/pi-roam-${version}.tar.gz";
-    hash = "sha256-LN8s9G65ZpTsUUGflTSto0lDjqZJ7edu4JGp5X3THCI=";
+    hash = "sha256-tpoNGNhXdlMx3YtADPGiAruUoZi/QPevSfEzmAGEbQk=";
   };
   nodeSrc = fetchurl {
     url = "https://dl.earendil.com/pi-roam/stable/files/node-${nodeVersion}-esbuild-0.28.2-linux-x64-atomic-5d56a4356945d72d0279f4c3.tar.gz";
@@ -32,7 +32,7 @@ let
   };
   piEnvSrc = fetchurl {
     url = "https://dl.earendil.com/pi-roam/stable/files/pi-env-${piEnvVersion}-linux-x64.tar.gz";
-    hash = "sha256-4rAAGpxpMm/cYtz7v0G9gUeSgJEYUmO+HXSV2UV5G1s=";
+    hash = "sha256-UJDtl3qz8ZBIpnVF7awYi1dK8/dNPi0D7uAsHkX6lx0=";
   };
 in
 stdenv.mkDerivation {
