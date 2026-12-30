@@ -340,9 +340,13 @@ in
     users.brequet = import ../../home/brequet.nix;
   };
 
-  # Obsidian is the only unfree package in use. Naming it here means anything
-  # else unfree fails the build instead of being silently allowed.
-  nixpkgs.config.allowUnfreePackages = [ "obsidian" ];
+  # Obsidian and Antigravity are the only unfree packages in use. Naming them
+  # here means anything else unfree fails the build instead of being silently
+  # allowed. Antigravity's pname is "antigravity-ide".
+  nixpkgs.config.allowUnfreePackages = [
+    "obsidian"
+    "antigravity-ide"
+  ];
 
   system.stateVersion = "26.05";
 }

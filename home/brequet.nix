@@ -342,6 +342,8 @@ in
     # mixer, Vicinae is the launcher, Noctalia the brightness OSD.
     xwayland-satellite
     obsidian
+    # Google Antigravity desktop IDE (unfree; allowed in the host config).
+    antigravity
     qbittorrent
     ripgrep
     # ffmpeg/ffprobe and yt-dlp for media probing and ani-cli downloads.
